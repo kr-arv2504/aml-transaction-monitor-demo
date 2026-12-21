@@ -5,7 +5,13 @@ import pytest
 
 from src.generate_data import generate
 from src.run_all import main
-from src.run_history import compare_runs, frames_sha256, load_snapshot, save_snapshot
+from src.run_history import (
+    compare_customer_attributes,
+    compare_runs,
+    frames_sha256,
+    load_snapshot,
+    save_snapshot,
+)
 
 
 def test_snapshot_round_trip_and_hash_validation(tmp_path):
@@ -29,7 +35,11 @@ def test_compare_runs_reports_alert_delta_config_and_evidence_gaps():
     baseline = {
         "run_id": "before",
         "dataset_sha256": "same",
-        "config": {"rules": {"velocity": {"multiplier": 5}}},
+        "config": {
+            "data_profile": {"segment_weights": {"retail": 0.7}},
+            "reference_data": {"blacklist": {"version": "synthetic-watchlist-v1"}},
+            "rules": {"velocity": {"multiplier": 5}},
+        },
         "summary": {
             "alert_total": 10,
             "alerts_by_rule": {"velocity": 10},
@@ -41,7 +51,7 @@ def test_compare_runs_reports_alert_delta_config_and_evidence_gaps():
             "clean_transactions": 95,
             "dq_violations_total": 5,
             "dq_violations_by_check": {"bad_amount": 5},
-            "customers_by_segment": {"retail": 8},
+            "customers_by_segment": {"retail": 8, "sme": 2},
             "customers_by_country": {"PL": 8},
             "customers_by_risk_category": {"low": 8},
         },
@@ -49,7 +59,11 @@ def test_compare_runs_reports_alert_delta_config_and_evidence_gaps():
     current = {
         "run_id": "after",
         "dataset_sha256": "same",
-        "config": {"rules": {"velocity": {"multiplier": 4}}},
+        "config": {
+            "data_profile": {"segment_weights": {"retail": 0.5}},
+            "reference_data": {"blacklist": {"version": "synthetic-watchlist-v2"}},
+            "rules": {"velocity": {"multiplier": 4}},
+        },
         "summary": {
             "alert_total": 12,
             "alerts_by_rule": {"velocity": 12},
@@ -61,7 +75,7 @@ def test_compare_runs_reports_alert_delta_config_and_evidence_gaps():
             "clean_transactions": 95,
             "dq_violations_total": 5,
             "dq_violations_by_check": {"bad_amount": 5},
-            "customers_by_segment": {"retail": 8},
+            "customers_by_segment": {"retail": 6, "sme": 4},
             "customers_by_country": {"PL": 8},
             "customers_by_risk_category": {"low": 8},
         },
@@ -72,8 +86,52 @@ def test_compare_runs_reports_alert_delta_config_and_evidence_gaps():
     assert comparison["alerts"]["change_percent"] == 20.0
     assert comparison["transactions"]["dataset_identical"] is True
     assert comparison["configuration_changes"] == [
+        {"parameter": "data_profile.segment_weights.retail", "before": 0.7, "after": 0.5},
+        {"parameter": "reference_data.blacklist.version", "before": "synthetic-watchlist-v1",
+         "after": "synthetic-watchlist-v2"},
         {"parameter": "rules.velocity.multiplier", "before": 5, "after": 4}]
+    assert comparison["rule_changes"] == [comparison["configuration_changes"][-1]]
+    assert comparison["reference_data_changes"] == [comparison["configuration_changes"][1]]
+    baseline_without_reference = {
+        **baseline,
+        "config": {key: value for key, value in baseline["config"].items()
+                   if key != "reference_data"},
+    }
+    added_reference = compare_runs(baseline_without_reference, current)
+    assert added_reference["reference_data_changes"] == [{
+        "parameter": "reference_data",
+        "before": None,
+        "after": current["config"]["reference_data"],
+    }]
+    retail_mix = next(
+        row for row in comparison["customer_mix"]["distribution_changes"]["segment"]
+        if row["category"] == "retail")
+    assert retail_mix["category"] == "retail"
+    assert retail_mix["change"] == -2
+    assert retail_mix["share_change_percentage_points"] == -20.0
     assert comparison["not_available_in_this_demo"]
+
+
+def test_compare_customer_attributes_reports_segment_and_rating_transitions():
+    before = pd.DataFrame([
+        {"customer_id": "C1", "country": "PL", "segment": "retail", "risk_category": "low"},
+        {"customer_id": "C2", "country": "DE", "segment": "sme", "risk_category": "medium"},
+    ])
+    after = pd.DataFrame([
+        {"customer_id": "C1", "country": "US", "segment": "corporate", "risk_category": "high"},
+        {"customer_id": "C2", "country": "DE", "segment": "sme", "risk_category": "medium"},
+        {"customer_id": "C3", "country": "FR", "segment": "retail", "risk_category": "low"},
+    ])
+
+    changes = compare_customer_attributes(before, after)
+
+    assert changes["matched_customers"] == 2
+    assert changes["added_customers"] == 1
+    assert changes["removed_customers"] == 0
+    assert changes["by_attribute"]["segment"]["changed_customers"] == 1
+    assert changes["by_attribute"]["segment"]["transitions"] == [
+        {"before": "retail", "after": "corporate", "customers": 1}]
+    assert changes["by_attribute"]["risk_category"]["changed_customers"] == 1
 
 
 def test_pipeline_keeps_all_run_outputs_together_and_reuses_input(tmp_path):

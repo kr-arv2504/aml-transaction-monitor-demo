@@ -1,0 +1,55 @@
+{
+  "data_profile": {
+    "country_weights": {
+      "CZ": 0.15,
+      "DE": 0.15,
+      "FR": 0.1,
+      "GB": 0.1,
+      "PL": 0.22,
+      "US": 0.28
+    },
+    "risk_category_weights": {
+      "high": 0.2,
+      "low": 0.45,
+      "medium": 0.35
+    },
+    "segment_weights": {
+      "corporate": 0.25,
+      "retail": 0.35,
+      "sme": 0.4
+    },
+    "version": "synthetic-reference-v2"
+  },
+  "load_date": "2025-12-31",
+  "reference_data": {
+    "blacklist_version": "synthetic-watchlist-v2",
+    "country_list_version": "synthetic-countries-v2",
+    "customer_risk_rating_version": "synthetic-risk-ratings-v2"
+  },
+  "rules": {
+    "dormant_reactivation": {
+      "burst_days": 7,
+      "dormant_days": 120,
+      "min_count": 3
+    },
+    "pass_through": {
+      "min_amount": 6500,
+      "tolerance": 0.15,
+      "window_hours": 48
+    },
+    "structuring": {
+      "band": 0.75,
+      "min_count": 3,
+      "threshold": 10000,
+      "window_days": 3
+    },
+    "velocity": {
+      "amount_multiplier": 12,
+      "count_multiplier": 3,
+      "history_days": 30,
+      "min_amount": 4500,
+      "min_count": 8,
+      "min_history_days": 5
+    }
+  }
+}
