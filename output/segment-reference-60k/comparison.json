@@ -1,0 +1,612 @@
+{
+  "after_run_id": "segment-reference-60k",
+  "alerts": {
+    "after": 352,
+    "before": 191,
+    "by_rule": [
+      {
+        "after": 25,
+        "before": 16,
+        "change": 9,
+        "rule": "dormant_reactivation"
+      },
+      {
+        "after": 50,
+        "before": 41,
+        "change": 9,
+        "rule": "pass_through"
+      },
+      {
+        "after": 31,
+        "before": 21,
+        "change": 10,
+        "rule": "structuring"
+      },
+      {
+        "after": 246,
+        "before": 113,
+        "change": 133,
+        "rule": "velocity"
+      }
+    ],
+    "change": 161,
+    "change_percent": 84.29
+  },
+  "alerts_by_customer_dimension": {
+    "country": {
+      "after": {
+        "CZ": 47,
+        "DE": 62,
+        "FR": 34,
+        "GB": 34,
+        "PL": 72,
+        "US": 103
+      },
+      "before": {
+        "CZ": 26,
+        "DE": 25,
+        "FR": 35,
+        "GB": 29,
+        "PL": 32,
+        "US": 44
+      }
+    },
+    "risk_category": {
+      "after": {
+        "high": 57,
+        "low": 163,
+        "medium": 132
+      },
+      "before": {
+        "high": 10,
+        "low": 143,
+        "medium": 38
+      }
+    },
+    "segment": {
+      "after": {
+        "corporate": 95,
+        "retail": 83,
+        "sme": 174
+      },
+      "before": {
+        "corporate": 21,
+        "retail": 129,
+        "sme": 41
+      }
+    }
+  },
+  "before_run_id": "baseline-50k",
+  "configuration_changes": [
+    {
+      "after": 0.15,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.CZ"
+    },
+    {
+      "after": 0.15,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.DE"
+    },
+    {
+      "after": 0.1,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.FR"
+    },
+    {
+      "after": 0.1,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.GB"
+    },
+    {
+      "after": 0.22,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.PL"
+    },
+    {
+      "after": 0.28,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.US"
+    },
+    {
+      "after": 0.2,
+      "before": 0.05,
+      "parameter": "data_profile.risk_category_weights.high"
+    },
+    {
+      "after": 0.45,
+      "before": 0.7,
+      "parameter": "data_profile.risk_category_weights.low"
+    },
+    {
+      "after": 0.35,
+      "before": 0.25,
+      "parameter": "data_profile.risk_category_weights.medium"
+    },
+    {
+      "after": 0.25,
+      "before": 0.1,
+      "parameter": "data_profile.segment_weights.corporate"
+    },
+    {
+      "after": 0.35,
+      "before": 0.7,
+      "parameter": "data_profile.segment_weights.retail"
+    },
+    {
+      "after": 0.4,
+      "before": 0.2,
+      "parameter": "data_profile.segment_weights.sme"
+    },
+    {
+      "after": "synthetic-reference-v2",
+      "before": "synthetic-reference-v1",
+      "parameter": "data_profile.version"
+    },
+    {
+      "after": {
+        "blacklist_version": "synthetic-watchlist-v2",
+        "country_list_version": "synthetic-countries-v2",
+        "customer_risk_rating_version": "synthetic-risk-ratings-v2"
+      },
+      "before": null,
+      "parameter": "reference_data"
+    },
+    {
+      "after": 120,
+      "before": 150,
+      "parameter": "rules.dormant_reactivation.dormant_days"
+    },
+    {
+      "after": 3,
+      "before": 4,
+      "parameter": "rules.dormant_reactivation.min_count"
+    },
+    {
+      "after": 6500,
+      "before": 8000,
+      "parameter": "rules.pass_through.min_amount"
+    },
+    {
+      "after": 0.15,
+      "before": 0.1,
+      "parameter": "rules.pass_through.tolerance"
+    },
+    {
+      "after": 48,
+      "before": 36,
+      "parameter": "rules.pass_through.window_hours"
+    },
+    {
+      "after": 0.75,
+      "before": 0.8,
+      "parameter": "rules.structuring.band"
+    },
+    {
+      "after": 10000,
+      "before": 11000,
+      "parameter": "rules.structuring.threshold"
+    },
+    {
+      "after": 12,
+      "before": 15,
+      "parameter": "rules.velocity.amount_multiplier"
+    },
+    {
+      "after": 3,
+      "before": 4,
+      "parameter": "rules.velocity.count_multiplier"
+    },
+    {
+      "after": 4500,
+      "before": 5000,
+      "parameter": "rules.velocity.min_amount"
+    }
+  ],
+  "customer_attribute_changes": null,
+  "customer_mix": {
+    "country_after": {
+      "CZ": 316,
+      "DE": 296,
+      "FR": 193,
+      "GB": 179,
+      "PL": 470,
+      "US": 546
+    },
+    "country_before": {
+      "CZ": 334,
+      "DE": 350,
+      "FR": 346,
+      "GB": 326,
+      "PL": 312,
+      "US": 332
+    },
+    "distribution_changes": {
+      "country": [
+        {
+          "after": 316,
+          "after_share": 0.158,
+          "before": 334,
+          "before_share": 0.167,
+          "category": "CZ",
+          "change": -18,
+          "share_change_percentage_points": -0.9
+        },
+        {
+          "after": 296,
+          "after_share": 0.148,
+          "before": 350,
+          "before_share": 0.175,
+          "category": "DE",
+          "change": -54,
+          "share_change_percentage_points": -2.7
+        },
+        {
+          "after": 193,
+          "after_share": 0.0965,
+          "before": 346,
+          "before_share": 0.173,
+          "category": "FR",
+          "change": -153,
+          "share_change_percentage_points": -7.65
+        },
+        {
+          "after": 179,
+          "after_share": 0.0895,
+          "before": 326,
+          "before_share": 0.163,
+          "category": "GB",
+          "change": -147,
+          "share_change_percentage_points": -7.35
+        },
+        {
+          "after": 470,
+          "after_share": 0.235,
+          "before": 312,
+          "before_share": 0.156,
+          "category": "PL",
+          "change": 158,
+          "share_change_percentage_points": 7.9
+        },
+        {
+          "after": 546,
+          "after_share": 0.273,
+          "before": 332,
+          "before_share": 0.166,
+          "category": "US",
+          "change": 214,
+          "share_change_percentage_points": 10.7
+        }
+      ],
+      "risk_category": [
+        {
+          "after": 401,
+          "after_share": 0.2005,
+          "before": 82,
+          "before_share": 0.041,
+          "category": "high",
+          "change": 319,
+          "share_change_percentage_points": 15.95
+        },
+        {
+          "after": 888,
+          "after_share": 0.444,
+          "before": 1441,
+          "before_share": 0.7205,
+          "category": "low",
+          "change": -553,
+          "share_change_percentage_points": -27.65
+        },
+        {
+          "after": 711,
+          "after_share": 0.3555,
+          "before": 477,
+          "before_share": 0.2385,
+          "category": "medium",
+          "change": 234,
+          "share_change_percentage_points": 11.7
+        }
+      ],
+      "segment": [
+        {
+          "after": 507,
+          "after_share": 0.2535,
+          "before": 200,
+          "before_share": 0.1,
+          "category": "corporate",
+          "change": 307,
+          "share_change_percentage_points": 15.35
+        },
+        {
+          "after": 717,
+          "after_share": 0.3585,
+          "before": 1422,
+          "before_share": 0.711,
+          "category": "retail",
+          "change": -705,
+          "share_change_percentage_points": -35.25
+        },
+        {
+          "after": 776,
+          "after_share": 0.388,
+          "before": 378,
+          "before_share": 0.189,
+          "category": "sme",
+          "change": 398,
+          "share_change_percentage_points": 19.9
+        }
+      ]
+    },
+    "risk_category_after": {
+      "high": 401,
+      "low": 888,
+      "medium": 711
+    },
+    "risk_category_before": {
+      "high": 82,
+      "low": 1441,
+      "medium": 477
+    },
+    "segment_after": {
+      "corporate": 507,
+      "retail": 717,
+      "sme": 776
+    },
+    "segment_before": {
+      "corporate": 200,
+      "retail": 1422,
+      "sme": 378
+    },
+    "snapshot_profile_after": {
+      "country_weights": {
+        "CZ": 0.15,
+        "DE": 0.15,
+        "FR": 0.1,
+        "GB": 0.1,
+        "PL": 0.22,
+        "US": 0.28
+      },
+      "risk_category_weights": {
+        "high": 0.2,
+        "low": 0.45,
+        "medium": 0.35
+      },
+      "segment_weights": {
+        "corporate": 0.25,
+        "retail": 0.35,
+        "sme": 0.4
+      },
+      "version": "synthetic-reference-v2"
+    },
+    "snapshot_profile_before": {
+      "country_weights": {
+        "CZ": 0.16666666666666666,
+        "DE": 0.16666666666666666,
+        "FR": 0.16666666666666666,
+        "GB": 0.16666666666666666,
+        "PL": 0.16666666666666666,
+        "US": 0.16666666666666666
+      },
+      "risk_category_weights": {
+        "high": 0.05,
+        "low": 0.7,
+        "medium": 0.25
+      },
+      "segment_weights": {
+        "corporate": 0.1,
+        "retail": 0.7,
+        "sme": 0.2
+      },
+      "version": "synthetic-reference-v1"
+    }
+  },
+  "customer_profile_configuration_changes": [
+    {
+      "after": 0.15,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.CZ"
+    },
+    {
+      "after": 0.15,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.DE"
+    },
+    {
+      "after": 0.1,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.FR"
+    },
+    {
+      "after": 0.1,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.GB"
+    },
+    {
+      "after": 0.22,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.PL"
+    },
+    {
+      "after": 0.28,
+      "before": 0.16666666666666666,
+      "parameter": "data_profile.country_weights.US"
+    },
+    {
+      "after": 0.2,
+      "before": 0.05,
+      "parameter": "data_profile.risk_category_weights.high"
+    },
+    {
+      "after": 0.45,
+      "before": 0.7,
+      "parameter": "data_profile.risk_category_weights.low"
+    },
+    {
+      "after": 0.35,
+      "before": 0.25,
+      "parameter": "data_profile.risk_category_weights.medium"
+    },
+    {
+      "after": 0.25,
+      "before": 0.1,
+      "parameter": "data_profile.segment_weights.corporate"
+    },
+    {
+      "after": 0.35,
+      "before": 0.7,
+      "parameter": "data_profile.segment_weights.retail"
+    },
+    {
+      "after": 0.4,
+      "before": 0.2,
+      "parameter": "data_profile.segment_weights.sme"
+    },
+    {
+      "after": "synthetic-reference-v2",
+      "before": "synthetic-reference-v1",
+      "parameter": "data_profile.version"
+    }
+  ],
+  "data_quality_violations": {
+    "after": 929,
+    "before": 778,
+    "by_check_after": {
+      "account_opened_after_first_transaction": 28,
+      "duplicate_transaction_ids": 120,
+      "future_dated_transactions": 60,
+      "missing_or_zero_amount": 180,
+      "negative_credit_amount": 120,
+      "nonstandard_currency": 301,
+      "orphan_transactions": 120
+    },
+    "by_check_before": {
+      "account_opened_after_first_transaction": 27,
+      "duplicate_transaction_ids": 100,
+      "future_dated_transactions": 50,
+      "missing_or_zero_amount": 150,
+      "negative_credit_amount": 100,
+      "nonstandard_currency": 251,
+      "orphan_transactions": 100
+    }
+  },
+  "not_available_in_this_demo": [
+    "blacklist entries are review metadata only; no matching rule is implemented",
+    "risk-rating categories and versions are synthetic; no scoring model is implemented",
+    "external feed and production batch logs",
+    "confirmation that a repository change was deployed to production"
+  ],
+  "reference_data_changes": [
+    {
+      "after": {
+        "blacklist_version": "synthetic-watchlist-v2",
+        "country_list_version": "synthetic-countries-v2",
+        "customer_risk_rating_version": "synthetic-risk-ratings-v2"
+      },
+      "before": null,
+      "parameter": "reference_data"
+    }
+  ],
+  "rule_changes": [
+    {
+      "after": 120,
+      "before": 150,
+      "parameter": "rules.dormant_reactivation.dormant_days"
+    },
+    {
+      "after": 3,
+      "before": 4,
+      "parameter": "rules.dormant_reactivation.min_count"
+    },
+    {
+      "after": 6500,
+      "before": 8000,
+      "parameter": "rules.pass_through.min_amount"
+    },
+    {
+      "after": 0.15,
+      "before": 0.1,
+      "parameter": "rules.pass_through.tolerance"
+    },
+    {
+      "after": 48,
+      "before": 36,
+      "parameter": "rules.pass_through.window_hours"
+    },
+    {
+      "after": 0.75,
+      "before": 0.8,
+      "parameter": "rules.structuring.band"
+    },
+    {
+      "after": 10000,
+      "before": 11000,
+      "parameter": "rules.structuring.threshold"
+    },
+    {
+      "after": 12,
+      "before": 15,
+      "parameter": "rules.velocity.amount_multiplier"
+    },
+    {
+      "after": 3,
+      "before": 4,
+      "parameter": "rules.velocity.count_multiplier"
+    },
+    {
+      "after": 4500,
+      "before": 5000,
+      "parameter": "rules.velocity.min_amount"
+    }
+  ],
+  "transactions": {
+    "clean_after": 59809,
+    "clean_before": 49875,
+    "dataset_identical": false,
+    "raw_after": 60409,
+    "raw_before": 50375
+  },
+  "transactions_by_customer_dimension": {
+    "country": {
+      "after": {
+        "CZ": 9049,
+        "DE": 8075,
+        "FR": 6406,
+        "GB": 6421,
+        "PL": 13589,
+        "US": 16269
+      },
+      "before": {
+        "CZ": 7417,
+        "DE": 10643,
+        "FR": 6882,
+        "GB": 8966,
+        "PL": 7173,
+        "US": 8794
+      }
+    },
+    "risk_category": {
+      "after": {
+        "high": 11081,
+        "low": 28290,
+        "medium": 20438
+      },
+      "before": {
+        "high": 2700,
+        "low": 36970,
+        "medium": 10205
+      }
+    },
+    "segment": {
+      "after": {
+        "corporate": 14605,
+        "retail": 22041,
+        "sme": 23163
+      },
+      "before": {
+        "corporate": 5397,
+        "retail": 35435,
+        "sme": 9043
+      }
+    }
+  }
+}

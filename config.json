@@ -2,14 +2,19 @@
   "load_date": "2025-12-31",
   "data_profile": {
     "version": "synthetic-reference-v2",
-    "country_weights": {"PL": 0.3, "DE": 0.12, "FR": 0.1, "GB": 0.1, "US": 0.23, "CZ": 0.15},
-    "segment_weights": {"retail": 0.5, "sme": 0.3, "corporate": 0.2},
-    "risk_category_weights": {"low": 0.55, "medium": 0.3, "high": 0.15}
+    "country_weights": {"PL": 0.22, "DE": 0.15, "FR": 0.1, "GB": 0.1, "US": 0.28, "CZ": 0.15},
+    "segment_weights": {"retail": 0.35, "sme": 0.4, "corporate": 0.25},
+    "risk_category_weights": {"low": 0.45, "medium": 0.35, "high": 0.2}
+  },
+  "reference_data": {
+    "country_list_version": "synthetic-countries-v2",
+    "blacklist_version": "synthetic-watchlist-v2",
+    "customer_risk_rating_version": "synthetic-risk-ratings-v2"
   },
   "rules": {
-    "structuring": {"threshold": 12000, "band": 0.75, "window_days": 3, "min_count": 3},
-    "velocity": {"history_days": 30, "min_history_days": 5, "count_multiplier": 3, "min_count": 8, "amount_multiplier": 12, "min_amount": 5000},
-    "pass_through": {"min_amount": 7000, "window_hours": 48, "tolerance": 0.15},
+    "structuring": {"threshold": 10000, "band": 0.75, "window_days": 3, "min_count": 3},
+    "velocity": {"history_days": 30, "min_history_days": 5, "count_multiplier": 3, "min_count": 8, "amount_multiplier": 12, "min_amount": 4500},
+    "pass_through": {"min_amount": 6500, "window_hours": 48, "tolerance": 0.15},
     "dormant_reactivation": {"dormant_days": 120, "burst_days": 7, "min_count": 3}
   }
 }

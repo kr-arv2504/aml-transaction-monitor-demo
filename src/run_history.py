@@ -175,6 +175,53 @@ def config_changes(before, after, prefix=""):
     return changes
 
 
+def _distribution_changes(before_counts, after_counts):
+    before_total, after_total = sum(before_counts.values()), sum(after_counts.values())
+    changes = []
+    for category in sorted(set(before_counts) | set(after_counts)):
+        before, after = before_counts.get(category, 0), after_counts.get(category, 0)
+        before_share = before / before_total if before_total else None
+        after_share = after / after_total if after_total else None
+        changes.append({
+            "category": category,
+            "before": before,
+            "after": after,
+            "change": after - before,
+            "before_share": round(before_share, 4) if before_share is not None else None,
+            "after_share": round(after_share, 4) if after_share is not None else None,
+            "share_change_percentage_points": round((after_share - before_share) * 100, 2)
+            if before_share is not None and after_share is not None else None,
+        })
+    return changes
+
+
+def compare_customer_attributes(before, after):
+    attributes = ("country", "segment", "risk_category")
+    columns = ["customer_id", *attributes]
+    matched = before[columns].merge(
+        after[columns], on="customer_id", how="outer", suffixes=("_before", "_after"),
+        indicator=True, validate="one_to_one")
+    both = matched[matched["_merge"] == "both"]
+    changes = {}
+    for attribute in attributes:
+        old_column, new_column = f"{attribute}_before", f"{attribute}_after"
+        changed = both[both[old_column] != both[new_column]]
+        transitions = changed.groupby([old_column, new_column]).size().reset_index(name="customers")
+        changes[attribute] = {
+            "changed_customers": len(changed),
+            "transitions": [
+                {"before": row[old_column], "after": row[new_column], "customers": int(row["customers"])}
+                for _, row in transitions.sort_values([old_column, new_column]).iterrows()
+            ],
+        }
+    return {
+        "matched_customers": len(both),
+        "added_customers": int((matched["_merge"] == "right_only").sum()),
+        "removed_customers": int((matched["_merge"] == "left_only").sum()),
+        "by_attribute": changes,
+    }
+
+
 def _profile_totals(rows, dimension, metric):
     totals = {}
     for row in rows:
@@ -183,7 +230,7 @@ def _profile_totals(rows, dimension, metric):
     return totals
 
 
-def compare_runs(before, after):
+def compare_runs(before, after, customer_attributes=None):
     before_summary, after_summary = before["summary"], after["summary"]
     old_total, new_total = before_summary["alert_total"], after_summary["alert_total"]
     rule_names = sorted(set(before_summary["alerts_by_rule"]) | set(after_summary["alerts_by_rule"]))
@@ -206,6 +253,7 @@ def compare_runs(before, after):
             "after": _profile_totals(after_summary["transactions_by_customer_profile"], dimension,
                                      "transactions"),
         }
+    changes = config_changes(before["config"], after["config"])
     return {
         "before_run_id": before["run_id"],
         "after_run_id": after["run_id"],
@@ -229,7 +277,13 @@ def compare_runs(before, after):
             "by_check_before": before_summary["dq_violations_by_check"],
             "by_check_after": after_summary["dq_violations_by_check"],
         },
-        "configuration_changes": config_changes(before["config"], after["config"]),
+        "configuration_changes": changes,
+        "rule_changes": [change for change in changes if change["parameter"].startswith("rules.")],
+        "reference_data_changes": [change for change in changes
+                       if change["parameter"] == "reference_data"
+                       or change["parameter"].startswith("reference_data.")],
+        "customer_profile_configuration_changes": [
+            change for change in changes if change["parameter"].startswith("data_profile.")],
         "customer_mix": {
             "segment_before": before_summary["customers_by_segment"],
             "segment_after": after_summary["customers_by_segment"],
@@ -239,12 +293,21 @@ def compare_runs(before, after):
             "risk_category_after": after_summary["customers_by_risk_category"],
             "snapshot_profile_before": before.get("snapshot", {}).get("profile", {}),
             "snapshot_profile_after": after.get("snapshot", {}).get("profile", {}),
+            "distribution_changes": {
+                "segment": _distribution_changes(before_summary["customers_by_segment"],
+                                                  after_summary["customers_by_segment"]),
+                "country": _distribution_changes(before_summary["customers_by_country"],
+                                                  after_summary["customers_by_country"]),
+                "risk_category": _distribution_changes(before_summary["customers_by_risk_category"],
+                                                       after_summary["customers_by_risk_category"]),
+            },
         },
+        "customer_attribute_changes": customer_attributes,
         "alerts_by_customer_dimension": alert_dimensions,
         "transactions_by_customer_dimension": transaction_dimensions,
         "not_available_in_this_demo": [
-            "blacklist/reference-list version history",
-            "risk scoring model version history",
+            "blacklist entries are review metadata only; no matching rule is implemented",
+            "risk-rating categories and versions are synthetic; no scoring model is implemented",
             "external feed and production batch logs",
             "confirmation that a repository change was deployed to production",
         ],
@@ -287,11 +350,32 @@ def comparison_markdown(comparison):
         lines.append("No configuration differences recorded.")
     lines.extend(["", "## Customer and reference-data profile", ""])
     mix = comparison["customer_mix"]
-    lines.append(f"Segment customers: `{mix['segment_before']}` → `{mix['segment_after']}`.")
-    lines.append(f"Country customers: `{mix['country_before']}` → `{mix['country_after']}`.")
-    lines.append(f"Risk-category customers: `{mix['risk_category_before']}` → "
-                 f"`{mix['risk_category_after']}`.")
     lines.append(f"Snapshot profile: `{mix['snapshot_profile_before']}` → `{mix['snapshot_profile_after']}`.")
+    for dimension, rows in mix["distribution_changes"].items():
+        lines.extend(["", f"### Customer mix: {dimension}", "",
+                      "| Category | Customers before | Customers after | Change | Share before | Share after | Share change (pp) |",
+                      "|---|---:|---:|---:|---:|---:|---:|"])
+        lines.extend(
+            f"| {row['category']} | {row['before']} | {row['after']} | {row['change']:+d} | "
+            f"{row['before_share']:.1%} | {row['after_share']:.1%} | "
+            f"{row['share_change_percentage_points']:+.2f} |" for row in rows)
+    customer_attributes = comparison.get("customer_attribute_changes")
+    if customer_attributes is not None:
+        lines.extend(["", "### Matched customer attribute transitions", "",
+                      f"Matched: {customer_attributes['matched_customers']}; "
+                      f"added: {customer_attributes['added_customers']}; "
+                      f"removed: {customer_attributes['removed_customers']}."])
+        for attribute, result in customer_attributes["by_attribute"].items():
+            lines.append(f"{attribute}: {result['changed_customers']} customers changed.")
+            lines.extend(f"- `{row['before']}` → `{row['after']}`: {row['customers']} customers"
+                         for row in result["transitions"])
+    lines.append("Reference data changes:")
+    if comparison["reference_data_changes"]:
+        lines.extend(f"- `{item['parameter']}`: `{item['before']}` → `{item['after']}`"
+                     for item in comparison["reference_data_changes"])
+    else:
+        lines.append("- No reference-data configuration differences recorded.")
+    lines.append("Reference-list entries are review metadata only; they are not applied by a screening rule.")
     for dimension, counts in comparison["alerts_by_customer_dimension"].items():
         lines.append(f"Alerts by {dimension}: `{counts['before']}` → `{counts['after']}`.")
     for dimension, counts in comparison["transactions_by_customer_dimension"].items():
