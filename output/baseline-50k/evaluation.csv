@@ -1,0 +1,5 @@
+rule,alerted_accounts,planted_accounts,true_positives,false_positives,missed,precision,recall
+dormant_reactivation,16,20,15,1,5,0.9375,0.75
+pass_through,41,40,40,1,0,0.975609756097561,1.0
+structuring,21,30,21,0,9,1.0,0.7
+velocity,113,20,10,103,10,0.08849557522123894,0.5

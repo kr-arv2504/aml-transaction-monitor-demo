@@ -1,0 +1,40 @@
+{
+  "appended_transactions": 0,
+  "base_dataset_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+  "base_run_id": null,
+  "created_at": "2026-12-21T12:54:21.009193+00:00",
+  "data_profile": {
+    "country_weights": {
+      "CZ": 0.16666666666666666,
+      "DE": 0.16666666666666666,
+      "FR": 0.16666666666666666,
+      "GB": 0.16666666666666666,
+      "PL": 0.16666666666666666,
+      "US": 0.16666666666666666
+    },
+    "risk_category_weights": {
+      "high": 0.05,
+      "low": 0.7,
+      "medium": 0.25
+    },
+    "segment_weights": {
+      "corporate": 0.1,
+      "retail": 0.7,
+      "sme": 0.2
+    },
+    "version": "synthetic-reference-v1"
+  },
+  "dataset_sha256": "de9fdf6457fa0fe15d64261d8cf13631af941427c21d4ab15b6573cbddeac7ea",
+  "requested_counts": {
+    "accounts": 3000,
+    "customers": 2000,
+    "transactions": 50000
+  },
+  "row_counts": {
+    "accounts": 3000,
+    "customers": 2000,
+    "injected_label": 595,
+    "transactions": 50375
+  },
+  "seed": 42
+}
